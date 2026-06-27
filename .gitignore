@@ -1,0 +1,3 @@
+# Godot 4.x Git Ignore
+.godot/
+*.translation
