@@ -1,0 +1,264 @@
+[gd_scene load_steps=9 format=3 uid="uid://c1nexusmain"]
+
+[ext_resource type="Shader" path="res://rays.gdshader" id="1_rays_shader"]
+[ext_resource type="Script" path="res://main.gd" id="2_main_script"]
+[ext_resource type="PackedScene" uid="uid://cplayer123" path="res://player.tscn" id="3_player_scene"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rays"]
+shader = ExtResource("1_rays_shader")
+shader_parameter/base_speed = 300.0
+shader_parameter/ray_length_min = 1.0
+shader_parameter/ray_length_max = 4.0
+shader_parameter/ray_width = 0.15
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.8, 0.95, 1, 0.9, 0, 0.8, 1, 0.3, 0, 0.8, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_particle"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.4, 0.9, 1, 0.8, 0, 0.8, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_particle"]
+gradient = SubResource("Gradient_particle")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="Main" type="Node2D"]
+script = ExtResource("2_main_script")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_left = -1080.0
+offset_top = -1920.0
+offset_right = 1080.0
+offset_bottom = 1920.0
+color = Color(0.027451, 0.019608, 0.078431, 1)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="RayParticles" type="GPUParticles2D" parent="."]
+amount = 120
+process_material = SubResource("ShaderMaterial_rays")
+texture = SubResource("GradientTexture2D_particle")
+lifetime = 2.5
+preprocess = 2.5
+visibility_rect = Rect2(-1000, -1000, 2000, 2000)
+
+[node name="WhiteHole" type="Sprite2D" parent="."]
+scale = Vector2(3.0, 3.0)
+texture = SubResource("GradientTexture2D_glow")
+
+[node name="Player" parent="." instance=ExtResource("3_player_scene")]
+visible = false
+orbital_radius = 350.0
+
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 0.55
+
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="."]
+volume_db = -10.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="MarginContainer" parent="UI"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 140.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 40
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/HUD"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TopRow" type="HBoxContainer" parent="UI/HUD/VBoxContainer"]
+layout_mode = 2
+
+[node name="LevelLabel" type="Label" parent="UI/HUD/VBoxContainer/TopRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "LV 1"
+
+[node name="ScoreLabel" type="Label" parent="UI/HUD/VBoxContainer/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+text = "SCORE: 0"
+horizontal_alignment = 1
+
+[node name="CoreHPLabel" type="Label" parent="UI/HUD/VBoxContainer/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 28
+text = "CORE: 100%"
+
+[node name="HPBar" type="ProgressBar" parent="UI/HUD/VBoxContainer"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="XPBar" type="ProgressBar" parent="UI/HUD/VBoxContainer"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+value = 0.0
+show_percentage = false
+
+[node name="MainMenu" type="CenterContainer" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/MainMenu"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TitleLabel" type="Label" parent="UI/MainMenu/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 88
+text = "GRAVITON
+SWARM"
+horizontal_alignment = 1
+
+[node name="MenuHighScoreLabel" type="Label" parent="UI/MainMenu/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 32
+text = "HIGH SCORE: 0"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="UI/MainMenu/VBoxContainer"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="UI/MainMenu/VBoxContainer"]
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 40
+text = "START PLAY"
+
+[node name="GameOverPanel" type="CenterContainer" parent="UI"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/GameOverPanel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="GameOverTitle" type="Label" parent="UI/GameOverPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.1, 1)
+theme_override_font_sizes/font_size = 76
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="UI/GameOverPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "SCORE: 0"
+horizontal_alignment = 1
+
+[node name="HighScoreLabel" type="Label" parent="UI/GameOverPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0, 0.85)
+theme_override_font_sizes/font_size = 30
+text = "BEST SCORE: 0"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="UI/GameOverPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="ReviveButton" type="Button" parent="UI/GameOverPanel/VBoxContainer"]
+custom_minimum_size = Vector2(280, 70)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.2, 1, 0.2, 1)
+theme_override_font_sizes/font_size = 30
+text = "REVIVE (WATCH AD)"
+
+[node name="RestartButton" type="Button" parent="UI/GameOverPanel/VBoxContainer"]
+custom_minimum_size = Vector2(280, 70)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "RESTART"
+
+[node name="MenuButton" type="Button" parent="UI/GameOverPanel/VBoxContainer"]
+custom_minimum_size = Vector2(280, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "MAIN MENU"
+
+[node name="LevelUpPanel" type="CenterContainer" parent="UI"]
+visible = false
+process_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="UI/LevelUpPanel"]
+custom_minimum_size = Vector2(500, 700)
+layout_mode = 2
+color = Color(0.0470588, 0.0352941, 0.12549, 0.960784)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/LevelUpPanel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="UI/LevelUpPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 1, 0.3, 1)
+theme_override_font_sizes/font_size = 56
+text = "LEVEL UP!"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="UI/LevelUpPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.7)
+theme_override_font_sizes/font_size = 24
+text = "SELECT AN UPGRADE"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="UI/LevelUpPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="UpgradeButton1" type="Button" parent="UI/LevelUpPanel/VBoxContainer"]
+custom_minimum_size = Vector2(400, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Attack Speed +20%"
+
+[node name="UpgradeButton2" type="Button" parent="UI/LevelUpPanel/VBoxContainer"]
+custom_minimum_size = Vector2(400, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Damage +50%"
+
+[node name="UpgradeButton3" type="Button" parent="UI/LevelUpPanel/VBoxContainer"]
+custom_minimum_size = Vector2(400, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Multishot +1"
