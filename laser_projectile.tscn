@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://claserproj123"]
+
+[ext_resource type="Script" path="res://laser_projectile.gd" id="1_laser_script"]
+
+[sub_resource type="Gradient" id="Gradient_laser"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0.8, 1, 0.5, 1, 1, 1, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_laser"]
+size = Vector2(30, 6)
+
+[node name="LaserProjectile" type="Area2D"]
+script = ExtResource("1_laser_script")
+
+[node name="Line2D" type="Line2D" parent="."]
+points = PackedVector2Array(-15, 0, 15, 0)
+width = 5.0
+gradient = SubResource("Gradient_laser")
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_laser")

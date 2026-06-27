@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3 uid="uid://cenemy123"]
+
+[ext_resource type="Script" path="res://enemy.gd" id="1_enemy_script"]
+
+[node name="Enemy" type="Area2D"]
+script = ExtResource("1_enemy_script")
+
+[node name="EnemyGlow" type="Polygon2D" parent="."]
+color = Color(1, 0.235294, 0.117647, 0.470588)
+polygon = PackedVector2Array(15, 0, -8, -10, -3, 0, -8, 10)
+
+[node name="EnemyCore" type="Polygon2D" parent="."]
+color = Color(1, 0.27451, 0.27451, 1)
+polygon = PackedVector2Array(10, 0, -5, -6, -2, 0, -5, 6)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(15, 0, -8, -10, -3, 0, -8, 10)
